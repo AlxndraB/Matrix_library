@@ -1,0 +1,187 @@
+#include "tests.h"
+
+#tcase tcase_s21_eq_matrix
+
+#test test_s21_eq_matrix_OK_identical
+matrix_t A = {0};
+matrix_t B = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &B);
+A.matrix[0][0] = 1.0; A.matrix[0][1] = 2.0;
+A.matrix[1][0] = 3.0; A.matrix[1][1] = 4.0;
+B.matrix[0][0] = 1.0; B.matrix[0][1] = 2.0;
+B.matrix[1][0] = 3.0; B.matrix[1][1] = 4.0;
+int result = s21_eq_matrix(&A, &B);
+ck_assert_int_eq(result, SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_eq_matrix_OK_precision
+matrix_t A = {0};
+matrix_t B = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &B);
+A.matrix[0][0] = 0.123456; A.matrix[0][1] = 0.654321;
+A.matrix[1][0] = 0.333333; A.matrix[1][1] = 0.777777;
+B.matrix[0][0] = 0.123456; B.matrix[0][1] = 0.654321;
+B.matrix[1][0] = 0.333333; B.matrix[1][1] = 0.777777;
+int result = s21_eq_matrix(&A, &B);
+ck_assert_int_eq(result, SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_eq_matrix_OK_large_matrix
+matrix_t A = {0};
+matrix_t B = {0};
+s21_create_matrix(10, 10, &A);
+s21_create_matrix(10, 10, &B);
+for (int i = 0; i < 10; i++) {
+    for (int j = 0; j < 10; j++) {
+        A.matrix[i][j] = i * 10.0 + j;
+        B.matrix[i][j] = i * 10.0 + j;
+    }
+}
+int result = s21_eq_matrix(&A, &B);
+ck_assert_int_eq(result, SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_eq_matrix_Fail_different_values
+matrix_t A = {0};
+matrix_t B = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &B);
+A.matrix[0][0] = 1.0; A.matrix[0][1] = 2.0;
+A.matrix[1][0] = 3.0; A.matrix[1][1] = 4.0;
+B.matrix[0][0] = 1.0; B.matrix[0][1] = 2.0;
+B.matrix[1][0] = 3.0; B.matrix[1][1] = 5.0;
+int result = s21_eq_matrix(&A, &B);
+ck_assert_int_eq(result, FAILURE);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_eq_matrix_Fail_precision_difference
+matrix_t A = {0};
+matrix_t B = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &B);
+A.matrix[0][0] = 0.123456; A.matrix[0][1] = 0.654321;
+A.matrix[1][0] = 0.333333; A.matrix[1][1] = 0.777777;
+B.matrix[0][0] = 0.123457; B.matrix[0][1] = 0.654321;
+B.matrix[1][0] = 0.333333; B.matrix[1][1] = 0.777777;
+int result = s21_eq_matrix(&A, &B);
+ck_assert_int_eq(result, FAILURE);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_eq_matrix_Fail_different_rows
+matrix_t A = {0};
+matrix_t B = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(3, 2, &B);
+A.matrix[0][0] = 1.0; A.matrix[0][1] = 2.0;
+A.matrix[1][0] = 3.0; A.matrix[1][1] = 4.0;
+B.matrix[0][0] = 1.0; B.matrix[0][1] = 2.0;
+B.matrix[1][0] = 3.0; B.matrix[1][1] = 4.0;
+B.matrix[2][0] = 5.0; B.matrix[2][1] = 6.0;
+int result = s21_eq_matrix(&A, &B);
+ck_assert_int_eq(result, FAILURE);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_eq_matrix_Fail_different_columns
+matrix_t A = {0};
+matrix_t B = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 3, &B);
+A.matrix[0][0] = 1.0; A.matrix[0][1] = 2.0;
+A.matrix[1][0] = 3.0; A.matrix[1][1] = 4.0;
+B.matrix[0][0] = 1.0; B.matrix[0][1] = 2.0; B.matrix[0][2] = 0.0;
+B.matrix[1][0] = 3.0; B.matrix[1][1] = 4.0; B.matrix[1][2] = 0.0;
+int result = s21_eq_matrix(&A, &B);
+ck_assert_int_eq(result, FAILURE);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_eq_matrix_Fail_different_sizes
+matrix_t A = {0};
+matrix_t B = {0};
+s21_create_matrix(2, 3, &A);
+s21_create_matrix(3, 2, &B);
+int result = s21_eq_matrix(&A, &B);
+ck_assert_int_eq(result, FAILURE);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_eq_matrix_Error_NullFirst
+matrix_t *A = NULL;
+matrix_t B = {0};
+s21_create_matrix(2, 2, &B);
+int result = s21_eq_matrix(A, &B);
+ck_assert_int_eq(result, FAILURE);
+s21_remove_matrix(&B);
+
+#test test_s21_eq_matrix_Error_NullSecond
+matrix_t A = {0};
+matrix_t *B = NULL;
+s21_create_matrix(2, 2, &A);
+int result = s21_eq_matrix(&A, B);
+ck_assert_int_eq(result, FAILURE);
+s21_remove_matrix(&A);
+
+#test test_s21_eq_matrix_Error_BothNull
+int result = s21_eq_matrix(NULL, NULL);
+ck_assert_int_eq(result, FAILURE);
+
+#test test_s21_eq_matrix_Error_InvalidMatrix
+matrix_t A = {0};
+matrix_t B = {0};
+A.rows = 2; A.columns = 2; A.matrix = NULL;
+s21_create_matrix(2, 2, &B);
+int result = s21_eq_matrix(&A, &B);
+ck_assert_int_eq(result, FAILURE);
+s21_remove_matrix(&B);
+
+#test test_s21_eq_matrix_OK_zero_matrix
+matrix_t A = {0};
+matrix_t B = {0};
+s21_create_matrix(3, 3, &A);
+s21_create_matrix(3, 3, &B);
+for (int i = 0; i < 3; i++) {
+    for (int j = 0; j < 3; j++) {
+        A.matrix[i][j] = 0.0;
+        B.matrix[i][j] = 0.0;
+    }
+}
+int result = s21_eq_matrix(&A, &B);
+ck_assert_int_eq(result, SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_eq_matrix_OK_negative_values
+matrix_t A = {0};
+matrix_t B = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &B);
+A.matrix[0][0] = -1.5; A.matrix[0][1] = -2.5;
+A.matrix[1][0] = -3.5; A.matrix[1][1] = -4.5;
+B.matrix[0][0] = -1.5; B.matrix[0][1] = -2.5;
+B.matrix[1][0] = -3.5; B.matrix[1][1] = -4.5;
+int result = s21_eq_matrix(&A, &B);
+ck_assert_int_eq(result, SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_eq_matrix_Fail_sign_difference
+matrix_t A = {0};
+matrix_t B = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &B);
+A.matrix[0][0] = 1.5; A.matrix[0][1] = 2.5;
+A.matrix[1][0] = 3.5; A.matrix[1][1] = 4.5;
+B.matrix[0][0] = 1.5; B.matrix[0][1] = 2.5;
+B.matrix[1][0] = 3.5; B.matrix[1][1] = -4.5;
+int result = s21_eq_matrix(&A, &B);
+ck_assert_int_eq(result, FAILURE);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);

@@ -1,0 +1,256 @@
+#include "tests.h"
+
+#tcase tcase_s21_sum_matrix
+
+#test test_s21_sum_matrix_OK_square
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &B);
+s21_create_matrix(2, 2, &expected);
+A.matrix[0][0] = 1.0; A.matrix[0][1] = 2.0;
+A.matrix[1][0] = 3.0; A.matrix[1][1] = 4.0;
+B.matrix[0][0] = 5.0; B.matrix[0][1] = 6.0;
+B.matrix[1][0] = 7.0; B.matrix[1][1] = 8.0;
+expected.matrix[0][0] = 6.0; expected.matrix[0][1] = 8.0;
+expected.matrix[1][0] = 10.0; expected.matrix[1][1] = 12.0;
+int code = s21_sum_matrix(&A, &B, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_sum_matrix_OK_rectangular
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(2, 3, &A);
+s21_create_matrix(2, 3, &B);
+s21_create_matrix(2, 3, &expected);
+A.matrix[0][0] = 1.0; A.matrix[0][1] = 2.0; A.matrix[0][2] = 3.0;
+A.matrix[1][0] = 4.0; A.matrix[1][1] = 5.0; A.matrix[1][2] = 6.0;
+B.matrix[0][0] = 6.0; B.matrix[0][1] = 5.0; B.matrix[0][2] = 4.0;
+B.matrix[1][0] = 3.0; B.matrix[1][1] = 2.0; B.matrix[1][2] = 1.0;
+expected.matrix[0][0] = 7.0; expected.matrix[0][1] = 7.0; expected.matrix[0][2] = 7.0;
+expected.matrix[1][0] = 7.0; expected.matrix[1][1] = 7.0; expected.matrix[1][2] = 7.0;
+int code = s21_sum_matrix(&A, &B, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_sum_matrix_OK_negative_values
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &B);
+s21_create_matrix(2, 2, &expected);
+A.matrix[0][0] = -1.0; A.matrix[0][1] = -2.0;
+A.matrix[1][0] = -3.0; A.matrix[1][1] = -4.0;
+B.matrix[0][0] = 5.0; B.matrix[0][1] = 6.0;
+B.matrix[1][0] = 7.0; B.matrix[1][1] = 8.0;
+expected.matrix[0][0] = 4.0; expected.matrix[0][1] = 4.0;
+expected.matrix[1][0] = 4.0; expected.matrix[1][1] = 4.0;
+int code = s21_sum_matrix(&A, &B, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_sum_matrix_OK_precision
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &B);
+s21_create_matrix(2, 2, &expected);
+A.matrix[0][0] = 0.123456; A.matrix[0][1] = 0.654321;
+A.matrix[1][0] = 0.333333; A.matrix[1][1] = 0.777777;
+B.matrix[0][0] = 0.111111; B.matrix[0][1] = 0.222222;
+B.matrix[1][0] = 0.444444; B.matrix[1][1] = 0.555555;
+expected.matrix[0][0] = 0.234567; expected.matrix[0][1] = 0.876543;
+expected.matrix[1][0] = 0.777777; expected.matrix[1][1] = 1.333332;
+int code = s21_sum_matrix(&A, &B, &result);
+ck_assert_int_eq(code, OK);
+for (int i = 0; i < 2; i++) {
+    for (int j = 0; j < 2; j++) {
+        ck_assert_double_eq_tol(result.matrix[i][j], expected.matrix[i][j], 1e-6);
+    }
+}
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_sum_matrix_OK_zero_matrix
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(3, 3, &A);
+s21_create_matrix(3, 3, &B);
+s21_create_matrix(3, 3, &expected);
+for (int i = 0; i < 3; i++) {
+    for (int j = 0; j < 3; j++) {
+        A.matrix[i][j] = 0.0;
+        B.matrix[i][j] = 0.0;
+        expected.matrix[i][j] = 0.0;
+    }
+}
+int code = s21_sum_matrix(&A, &B, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_sum_matrix_OK_large_matrix
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(10, 10, &A);
+s21_create_matrix(10, 10, &B);
+s21_create_matrix(10, 10, &expected);
+for (int i = 0; i < 10; i++) {
+    for (int j = 0; j < 10; j++) {
+        A.matrix[i][j] = i * 10.0 + j;
+        B.matrix[i][j] = j * 10.0 + i;
+        expected.matrix[i][j] = (i * 10.0 + j) + (j * 10.0 + i);
+    }
+}
+int code = s21_sum_matrix(&A, &B, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_sum_matrix_Error_different_sizes
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(3, 3, &B);
+int code = s21_sum_matrix(&A, &B, &result);
+ck_assert_int_eq(code, CALC_ERROR);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_sum_matrix_Error_different_rows
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+s21_create_matrix(2, 3, &A);
+s21_create_matrix(3, 3, &B);
+int code = s21_sum_matrix(&A, &B, &result);
+ck_assert_int_eq(code, CALC_ERROR);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_sum_matrix_Error_different_columns
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+s21_create_matrix(3, 2, &A);
+s21_create_matrix(3, 3, &B);
+int code = s21_sum_matrix(&A, &B, &result);
+ck_assert_int_eq(code, CALC_ERROR);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_sum_matrix_Error_NullFirst
+matrix_t *A = NULL;
+matrix_t B = {0};
+matrix_t result = {0};
+s21_create_matrix(2, 2, &B);
+int code = s21_sum_matrix(A, &B, &result);
+ck_assert_int_eq(code, INCORRECT);
+s21_remove_matrix(&B);
+s21_remove_matrix(&result);
+
+#test test_s21_sum_matrix_Error_NullSecond
+matrix_t A = {0};
+matrix_t *B = NULL;
+matrix_t result = {0};
+s21_create_matrix(2, 2, &A);
+int code = s21_sum_matrix(&A, B, &result);
+ck_assert_int_eq(code, INCORRECT);
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+
+#test test_s21_sum_matrix_Error_NullResult
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t *result = NULL;
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &B);
+int code = s21_sum_matrix(&A, &B, result);
+ck_assert_int_eq(code, INCORRECT);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+
+#test test_s21_sum_matrix_Error_InvalidFirst
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+A.rows = 2; A.columns = 2; A.matrix = NULL;
+s21_create_matrix(2, 2, &B);
+int code = s21_sum_matrix(&A, &B, &result);
+ck_assert_int_eq(code, INCORRECT);
+s21_remove_matrix(&B);
+
+#test test_s21_sum_matrix_Error_InvalidSecond
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+s21_create_matrix(2, 2, &A);
+B.rows = 2; B.columns = 2; B.matrix = NULL;
+int code = s21_sum_matrix(&A, &B, &result);
+ck_assert_int_eq(code, INCORRECT);
+s21_remove_matrix(&A);
+
+#test test_s21_sum_matrix_Error_BothInvalid
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+A.rows = 2; A.columns = 2; A.matrix = NULL;
+B.rows = 2; B.columns = 2; B.matrix = NULL;
+int code = s21_sum_matrix(&A, &B, &result);
+ck_assert_int_eq(code, INCORRECT);
+
+#test test_s21_sum_matrix_OK_identity
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &B);
+s21_create_matrix(2, 2, &expected);
+A.matrix[0][0] = 1.0; A.matrix[0][1] = 0.0;
+A.matrix[1][0] = 0.0; A.matrix[1][1] = 1.0;
+B.matrix[0][0] = 2.0; B.matrix[0][1] = 3.0;
+B.matrix[1][0] = 4.0; B.matrix[1][1] = 5.0;
+expected.matrix[0][0] = 3.0; expected.matrix[0][1] = 3.0;
+expected.matrix[1][0] = 4.0; expected.matrix[1][1] = 6.0;
+int code = s21_sum_matrix(&A, &B, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);

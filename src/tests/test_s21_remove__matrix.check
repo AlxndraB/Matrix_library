@@ -1,0 +1,146 @@
+#include "tests.h"
+
+#tcase tcase_s21_remove_matrix
+
+#test test_s21_remove_matrix_OK_square
+int rows = 3, cols = 3;
+matrix_t result = {0};
+s21_create_matrix(rows, cols, &result);
+s21_remove_matrix(&result);
+ck_assert_ptr_null(result.matrix);
+ck_assert_int_eq(result.rows, 0);
+ck_assert_int_eq(result.columns, 0);
+
+#test test_s21_remove_matrix_OK_rectangular
+int rows = 2, cols = 5;
+matrix_t result = {0};
+s21_create_matrix(rows, cols, &result);
+s21_remove_matrix(&result);
+ck_assert_ptr_null(result.matrix);
+ck_assert_int_eq(result.rows, 0);
+ck_assert_int_eq(result.columns, 0);
+
+#test test_s21_remove_matrix_OK_1x1
+int rows = 1, cols = 1;
+matrix_t result = {0};
+s21_create_matrix(rows, cols, &result);
+s21_remove_matrix(&result);
+ck_assert_ptr_null(result.matrix);
+ck_assert_int_eq(result.rows, 0);
+ck_assert_int_eq(result.columns, 0);
+
+#test test_s21_remove_matrix_OK_row_vector
+int rows = 1, cols = 10;
+matrix_t result = {0};
+s21_create_matrix(rows, cols, &result);
+s21_remove_matrix(&result);
+ck_assert_ptr_null(result.matrix);
+ck_assert_int_eq(result.rows, 0);
+ck_assert_int_eq(result.columns, 0);
+
+#test test_s21_remove_matrix_OK_column_vector
+int rows = 10, cols = 1;
+matrix_t result = {0};
+s21_create_matrix(rows, cols, &result);
+s21_remove_matrix(&result);
+ck_assert_ptr_null(result.matrix);
+ck_assert_int_eq(result.rows, 0);
+ck_assert_int_eq(result.columns, 0);
+
+#test test_s21_remove_matrix_OK_already_null
+matrix_t result = {0};
+result.matrix = NULL;
+result.rows = 0;
+result.columns = 0;
+s21_remove_matrix(&result);
+ck_assert_ptr_null(result.matrix);
+ck_assert_int_eq(result.rows, 0);
+ck_assert_int_eq(result.columns, 0);
+
+#test test_s21_remove_matrix_OK_null_matrix_pointer
+matrix_t result = {0};
+s21_create_matrix(3, 3, &result);
+result.matrix[0][0] = 1.0;
+result.matrix[1][1] = 2.0;
+result.matrix[2][2] = 3.0;
+s21_remove_matrix(&result);
+ck_assert_ptr_null(result.matrix);
+ck_assert_int_eq(result.rows, 0);
+ck_assert_int_eq(result.columns, 0);
+
+#test test_s21_remove_matrix_OK_after_operations
+int rows = 2, cols = 2;
+matrix_t A = {0};
+matrix_t B = {0};
+matrix_t result = {0};
+s21_create_matrix(rows, cols, &A);
+s21_create_matrix(rows, cols, &B);
+s21_create_matrix(rows, cols, &result);
+A.matrix[0][0] = 1.0; A.matrix[0][1] = 2.0;
+A.matrix[1][0] = 3.0; A.matrix[1][1] = 4.0;
+B.matrix[0][0] = 5.0; B.matrix[0][1] = 6.0;
+B.matrix[1][0] = 7.0; B.matrix[1][1] = 8.0;
+s21_sum_matrix(&A, &B, &result);
+s21_remove_matrix(&A);
+s21_remove_matrix(&B);
+s21_remove_matrix(&result);
+ck_assert_ptr_null(A.matrix);
+ck_assert_ptr_null(B.matrix);
+ck_assert_ptr_null(result.matrix);
+ck_assert_int_eq(A.rows, 0);
+ck_assert_int_eq(B.rows, 0);
+ck_assert_int_eq(result.rows, 0);
+
+#test test_s21_remove_matrix_OK_precision_values
+int rows = 2, cols = 2;
+matrix_t result = {0};
+s21_create_matrix(rows, cols, &result);
+result.matrix[0][0] = 0.123456;
+result.matrix[0][1] = 0.654321;
+result.matrix[1][0] = 0.333333;
+result.matrix[1][1] = 0.777777;
+s21_remove_matrix(&result);
+ck_assert_ptr_null(result.matrix);
+ck_assert_int_eq(result.rows, 0);
+ck_assert_int_eq(result.columns, 0);
+
+#test test_s21_remove_matrix_OK_large_matrix
+int rows = 100, cols = 100;
+matrix_t result = {0};
+s21_create_matrix(rows, cols, &result);
+for (int i = 0; i < rows; i++) {
+    for (int j = 0; j < cols; j++) {
+        result.matrix[i][j] = i + j;
+    }
+}
+s21_remove_matrix(&result);
+ck_assert_ptr_null(result.matrix);
+ck_assert_int_eq(result.rows, 0);
+ck_assert_int_eq(result.columns, 0);
+
+#test test_s21_remove_matrix_OK_multiple_calls
+int rows = 3, cols = 3;
+matrix_t result = {0};
+s21_create_matrix(rows, cols, &result);
+s21_remove_matrix(&result);
+ck_assert_ptr_null(result.matrix);
+s21_remove_matrix(&result);
+ck_assert_ptr_null(result.matrix);
+s21_remove_matrix(&result);
+ck_assert_ptr_null(result.matrix);
+ck_assert_int_eq(result.rows, 0);
+ck_assert_int_eq(result.columns, 0);
+
+#test test_s21_remove_matrix_NullPointer
+matrix_t *A = NULL;
+s21_remove_matrix(A);
+
+#test test_s21_remove_matrix_NullMatrixField
+matrix_t A = {0};
+A.matrix = NULL;
+A.rows = 3;
+A.columns = 3;
+s21_remove_matrix(&A);
+ck_assert_ptr_null(A.matrix);
+ck_assert_int_eq(A.rows, 0);
+ck_assert_int_eq(A.columns, 0);

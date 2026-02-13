@@ -1,0 +1,270 @@
+#include "tests.h"
+
+#tcase tcase_s21_mult_number_matrix
+
+#test test_s21_mult_number_OK_square
+matrix_t A = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &expected);
+A.matrix[0][0] = 1.0; A.matrix[0][1] = 2.0;
+A.matrix[1][0] = 3.0; A.matrix[1][1] = 4.0;
+double number = 2.0;
+expected.matrix[0][0] = 2.0; expected.matrix[0][1] = 4.0;
+expected.matrix[1][0] = 6.0; expected.matrix[1][1] = 8.0;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_mult_number_OK_rectangular
+matrix_t A = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(2, 3, &A);
+s21_create_matrix(2, 3, &expected);
+A.matrix[0][0] = 1.0; A.matrix[0][1] = 2.0; A.matrix[0][2] = 3.0;
+A.matrix[1][0] = 4.0; A.matrix[1][1] = 5.0; A.matrix[1][2] = 6.0;
+double number = 3.0;
+expected.matrix[0][0] = 3.0; expected.matrix[0][1] = 6.0; expected.matrix[0][2] = 9.0;
+expected.matrix[1][0] = 12.0; expected.matrix[1][1] = 15.0; expected.matrix[1][2] = 18.0;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_mult_number_OK_negative_number
+matrix_t A = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &expected);
+A.matrix[0][0] = 1.0; A.matrix[0][1] = 2.0;
+A.matrix[1][0] = 3.0; A.matrix[1][1] = 4.0;
+double number = -2.0;
+expected.matrix[0][0] = -2.0; expected.matrix[0][1] = -4.0;
+expected.matrix[1][0] = -6.0; expected.matrix[1][1] = -8.0;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_mult_number_OK_negative_matrix
+matrix_t A = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &expected);
+A.matrix[0][0] = -1.0; A.matrix[0][1] = -2.0;
+A.matrix[1][0] = -3.0; A.matrix[1][1] = -4.0;
+double number = 2.0;
+expected.matrix[0][0] = -2.0; expected.matrix[0][1] = -4.0;
+expected.matrix[1][0] = -6.0; expected.matrix[1][1] = -8.0;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_mult_number_OK_zero_number
+matrix_t A = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(3, 3, &A);
+s21_create_matrix(3, 3, &expected);
+for (int i = 0; i < 3; i++) {
+    for (int j = 0; j < 3; j++) {
+        A.matrix[i][j] = i * 3.0 + j + 1.0;
+        expected.matrix[i][j] = 0.0;
+    }
+}
+double number = 0.0;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_mult_number_OK_zero_matrix
+matrix_t A = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(3, 3, &A);
+s21_create_matrix(3, 3, &expected);
+for (int i = 0; i < 3; i++) {
+    for (int j = 0; j < 3; j++) {
+        A.matrix[i][j] = 0.0;
+        expected.matrix[i][j] = 0.0;
+    }
+}
+double number = 5.0;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_mult_number_OK_precision
+matrix_t A = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &expected);
+A.matrix[0][0] = 0.123456; A.matrix[0][1] = 0.654321;
+A.matrix[1][0] = 0.333333; A.matrix[1][1] = 0.777777;
+double number = 2.5;
+expected.matrix[0][0] = 0.308640; expected.matrix[0][1] = 1.635802;
+expected.matrix[1][0] = 0.833332; expected.matrix[1][1] = 1.944442;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, OK);
+for (int i = 0; i < 2; i++) {
+    for (int j = 0; j < 2; j++) {
+        ck_assert_double_eq_tol(result.matrix[i][j], expected.matrix[i][j], 1e-6);
+    }
+}
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_mult_number_OK_fractional_number
+matrix_t A = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &expected);
+A.matrix[0][0] = 4.0; A.matrix[0][1] = 8.0;
+A.matrix[1][0] = 12.0; A.matrix[1][1] = 16.0;
+double number = 0.5;
+expected.matrix[0][0] = 2.0; expected.matrix[0][1] = 4.0;
+expected.matrix[1][0] = 6.0; expected.matrix[1][1] = 8.0;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_mult_number_OK_large_matrix
+matrix_t A = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(10, 10, &A);
+s21_create_matrix(10, 10, &expected);
+for (int i = 0; i < 10; i++) {
+    for (int j = 0; j < 10; j++) {
+        A.matrix[i][j] = i * 10.0 + j;
+        expected.matrix[i][j] = (i * 10.0 + j) * 3.0;
+    }
+}
+double number = 3.0;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_mult_number_OK_single_element
+matrix_t A = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(1, 1, &A);
+s21_create_matrix(1, 1, &expected);
+A.matrix[0][0] = 7.5;
+double number = 4.0;
+expected.matrix[0][0] = 30.0;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_double_eq_tol(result.matrix[0][0], expected.matrix[0][0], 1e-6);
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_mult_number_Error_NullMatrix
+matrix_t *A = NULL;
+matrix_t result = {0};
+s21_create_matrix(2, 2, &result);
+double number = 2.0;
+int code = s21_mult_number(A, number, &result);
+ck_assert_int_eq(code, INCORRECT);
+s21_remove_matrix(&result);
+
+#test test_s21_mult_number_Error_NullResult
+matrix_t A = {0};
+matrix_t *result = NULL;
+s21_create_matrix(2, 2, &A);
+double number = 2.0;
+int code = s21_mult_number(&A, number, result);
+ck_assert_int_eq(code, INCORRECT);
+s21_remove_matrix(&A);
+
+#test test_s21_mult_number_Error_InvalidMatrix
+matrix_t A = {0};
+matrix_t result = {0};
+A.rows = 2; A.columns = 2; A.matrix = NULL;
+double number = 2.0;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, INCORRECT);
+
+#test test_s21_mult_number_OK_identity_mult
+matrix_t A = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(3, 3, &A);
+s21_create_matrix(3, 3, &expected);
+for (int i = 0; i < 3; i++) {
+    for (int j = 0; j < 3; j++) {
+        A.matrix[i][j] = i * 3.0 + j + 1.0;
+        expected.matrix[i][j] = A.matrix[i][j];
+    }
+}
+double number = 1.0;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_mult_number_OK_large_number
+matrix_t A = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(2, 2, &A);
+s21_create_matrix(2, 2, &expected);
+A.matrix[0][0] = 0.001; A.matrix[0][1] = 0.002;
+A.matrix[1][0] = 0.003; A.matrix[1][1] = 0.004;
+double number = 1000.0;
+expected.matrix[0][0] = 1.0; expected.matrix[0][1] = 2.0;
+expected.matrix[1][0] = 3.0; expected.matrix[1][1] = 4.0;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_int_eq(s21_eq_matrix(&result, &expected), SUCCESS);
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);
+
+#test test_s21_mult_number_CALC_ERROR_nan
+matrix_t A = {0};
+matrix_t result = {0};
+matrix_t expected = {0};
+s21_create_matrix(2, 3, &A);
+s21_create_matrix(2, 3, &expected);
+A.matrix[0][0] = 1.0; A.matrix[0][1] = 2.0; A.matrix[0][2] = 3.0;
+A.matrix[1][0] = 4.0; A.matrix[1][1] = 5.0; A.matrix[1][2] = 6.0;
+double number = NAN;
+int code = s21_mult_number(&A, number, &result);
+ck_assert_int_eq(code, CALC_ERROR);
+s21_remove_matrix(&A);
+s21_remove_matrix(&result);
+s21_remove_matrix(&expected);

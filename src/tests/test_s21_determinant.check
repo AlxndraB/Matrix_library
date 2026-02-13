@@ -1,0 +1,158 @@
+#include "tests.h"
+
+#tcase tcase_s21_determinant
+
+#test test_s21_determinant_OK_1
+int rows = 3;
+int cols = 3;
+matrix_t A = {0};
+s21_create_matrix(rows, cols, &A);
+A.matrix[0][0] = 5;
+A.matrix[0][1] = 0;
+A.matrix[0][2] = -7;
+A.matrix[1][0] = 9;
+A.matrix[1][1] = 5;
+A.matrix[1][2] = 2;
+A.matrix[2][0] = -6;
+A.matrix[2][1] = 15;
+A.matrix[2][2] = 1;
+double expected = -1280.0;
+double result = 0;
+int code = s21_determinant(&A, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_double_eq_tol(expected, result, 1e-6);
+s21_remove_matrix(&A);
+
+#test test_s21_determinant_OK_2
+int rows = 3;
+int cols = 3;
+matrix_t A = {0};
+s21_create_matrix(rows, cols, &A);
+A.matrix[0][0] = 5;
+A.matrix[0][1] = 10;
+A.matrix[0][2] = -7;
+A.matrix[1][0] = 35;
+A.matrix[1][1] = 5;
+A.matrix[1][2] = -32;
+A.matrix[2][0] = -6;
+A.matrix[2][1] = 15;
+A.matrix[2][2] = 1;
+double expected = 110.0;
+double result = 0;
+int code = s21_determinant(&A, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_double_eq_tol(expected, result, 1e-6);
+s21_remove_matrix(&A);
+
+#test test_s21_determinant_OK_3
+int rows = 3;
+int cols = 3;
+matrix_t A = {0};
+s21_create_matrix(rows, cols, &A);
+A.matrix[0][0] = 1;
+A.matrix[0][1] = 2;
+A.matrix[0][2] = 3;
+A.matrix[1][0] = 4;
+A.matrix[1][1] = 5;
+A.matrix[1][2] = 6;
+A.matrix[2][0] = 7;
+A.matrix[2][1] = 8;
+A.matrix[2][2] = 9;
+double expected = 0;
+double result;
+int code = s21_determinant(&A, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_double_eq_tol(expected, result, 1e-6);
+s21_remove_matrix(&A);
+
+#test test_s21_determinant_OK_4
+int rows = 2;
+int cols = 2;
+matrix_t A = {0};
+s21_create_matrix(rows, cols, &A);
+A.matrix[0][0] = 5.6;
+A.matrix[0][1] = -78;
+A.matrix[1][0] = -8.12;
+A.matrix[1][1] = 0;
+double expected = -633.36;
+double result;
+int code = s21_determinant(&A, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_double_eq_tol(expected, result, 1e-6);
+s21_remove_matrix(&A);
+
+#test test_s21_determinant_OK_5
+int rows = 1;
+int cols = 1;
+matrix_t A = {0};
+s21_create_matrix(rows, cols, &A);
+A.matrix[0][0] = -5;
+double expected = -5;
+double result = -1;
+int code = s21_determinant(&A, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_double_eq_tol(expected, result, 1e-6);
+s21_remove_matrix(&A);
+
+#test test_s21_determinant_OK_6
+int rows = 3;
+int cols = 3;
+matrix_t A = {0};
+s21_create_matrix(rows, cols, &A);
+A.matrix[0][0] = 25;
+A.matrix[0][1] = 0;
+A.matrix[0][2] = 9;
+A.matrix[1][0] = 5;
+A.matrix[1][1] = 0;
+A.matrix[1][2] = 6;
+A.matrix[2][0] = -3;
+A.matrix[2][1] = 0;
+A.matrix[2][2] = -83;
+double expected = 0;
+double result = -1;
+int code = s21_determinant(&A, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_double_eq_tol(expected, result, 1e-6);
+s21_remove_matrix(&A);
+
+#test test_s21_determinant_OK_7
+int rows = 3;
+int cols = 3;
+matrix_t A = {0};
+s21_create_matrix(rows, cols, &A);
+A.matrix[0][0] = 0;
+A.matrix[0][1] = 0;
+A.matrix[0][2] = 0;
+A.matrix[1][0] = 0;
+A.matrix[1][1] = 0;
+A.matrix[1][2] = 0;
+A.matrix[2][0] = 0;
+A.matrix[2][1] = 0;
+A.matrix[2][2] = 0;
+double expected = 0;
+double result = 0;
+int code = s21_determinant(&A, &result);
+ck_assert_int_eq(code, OK);
+ck_assert_double_eq_tol(expected, result, 1e-6);
+s21_remove_matrix(&A);
+
+#test test_s21_determinant_INCORRECT_1
+matrix_t A = {0};
+s21_create_matrix(1, 1, &A);
+int code = s21_determinant(&A, NULL);
+ck_assert_int_eq(code, INCORRECT);
+s21_remove_matrix(&A);
+
+#test test_s21_determinant_INCORRECT_2
+int code = s21_determinant(NULL, NULL);
+ck_assert_int_eq(code, INCORRECT);
+
+#test test_s21_determinant_CALC_ERROR_1
+int rows = 3;
+int cols = 2;
+matrix_t A = {0};
+double result = {0};
+s21_create_matrix(rows, cols, &A);
+int code = s21_determinant(&A, &result);
+ck_assert_int_eq(code, CALC_ERROR);
+s21_remove_matrix(&A);
